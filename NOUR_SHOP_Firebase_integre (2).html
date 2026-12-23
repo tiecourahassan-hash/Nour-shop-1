@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOUR SHOP — Mode Féminine | Style • Élégance • Confiance</title>
+
+    <!-- Google Fonts : Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        noir: '#111111',
+                        or: {
+                            DEFAULT: '#C99A3A',
+                            light: '#E3BF6B',
+                            dark: '#9E7422',
+                        },
+                        creme: {
+                            DEFAULT: '#FAF5EC',
+                            dark: '#F1E8D8',
+                        },
+                        whatsapp: {
+                            DEFAULT: '#25D366',
+                            dark: '#1EBE5A',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'gold': '0 12px 32px -6px rgba(201, 154, 58, 0.28)',
+                        'soft': '0 10px 35px -10px rgba(17, 17, 17, 0.08)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF5EC;
+            color: #111111;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+        /* Masquer la barre de défilement horizontale sur mobile pour les filtres */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Dégradé doré métallique */
+        .gold-gradient {
+            background: linear-gradient(135deg, #C99A3A 0%, #E7C675 50%, #A97D25 100%);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-or selection:text-white">
+
+    <!-- CONTENEUR DE NOTIFICATIONS TOAST (Remplace alert()) -->
+    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. BARRE DE BASCULEMENT PROPRIÉTAIRE / CLIENT (TOUT EN HAUT)           -->
+    <!-- ===================================================================== -->
+    <div class="bg-noir text-creme border-b border-or/40 py-2.5 px-4 sticky top-0 z-40 shadow-md">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Sélecteur de Mode -->
+            <div class="inline-flex bg-white/10 p-1 rounded-full border border-or/30 w-full sm:w-auto">
+                <button id="tab-client" onclick="switchView('client')" class="flex-1 sm:flex-initial px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all bg-or text-noir shadow-xs flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                    <span>Boutique Client</span>
+                </button>
+                <button id="tab-owner" onclick="switchView('owner')" class="flex-1 sm:flex-initial px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all text-creme hover:text-or flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <span>Accès Propriétaire (Gestion)</span>
+                    <span id="owner-badge" class="bg-or text-noir text-[10px] font-extrabold px-2 py-0.5 rounded-full">6</span>
+                </button>
+            </div>
+
+            <button id="firebase-login-btn" onclick="connectNourFirebase()" class="px-3 py-2 rounded-full bg-or text-noir text-xs font-extrabold border border-or/50">Connexion Firebase</button>
+
+            <!-- Annonce Livraison & Téléphone -->
+            <div class="hidden lg:flex items-center gap-4 text-xs text-creme/85">
+                <span class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-or animate-pulse"></span>
+                    Livraison Abidjan 24h &amp; Intérieur 48h
+                </span>
+                <span class="text-or/40">|</span>
+                <a href="tel:+2250749435942" class="hover:text-or font-semibold transition">📞 07 49 43 59 42</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. EN-TÊTE CHIC AVEC LOGO CIRCULAIRE NOUR SHOP & PANIER               -->
+    <!-- ===================================================================== -->
+    <header class="bg-white border-b border-or/25 py-4 px-4 shadow-xs">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <!-- Bloc Logo + Identité -->
+            <div class="flex items-center gap-4 cursor-pointer" onclick="switchView('client')">
+                <!-- Emblème Circulaire Doré & Blanc (Remplaçable par image locale) -->
+                <div id="logo-wrapper" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-or shadow-gold overflow-hidden bg-white flex items-center justify-center shrink-0">
+                    <!-- SVG Circulaire par défaut : NS / NOUR SHOP / Mode Féminine -->
+                    <svg viewBox="0 0 220 220" class="w-full h-full">
+                        <defs>
+                            <linearGradient id="nourGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#E5C271"/>
+                                <stop offset="50%" stop-color="#C99A3A"/>
+                                <stop offset="100%" stop-color="#9A6F1E"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Fond blanc pur avec double cercle doré -->
+                        <circle cx="110" cy="110" r="107" fill="#FFFFFF" stroke="url(#nourGold)" stroke-width="5"/>
+                        <circle cx="110" cy="110" r="98" fill="none" stroke="url(#nourGold)" stroke-width="1.2" stroke-dasharray="3 3"/>
+                        <!-- Couronne royale dorée -->
+                        <path d="M84 44 L94 56 L110 38 L126 56 L136 44 L132 62 L88 62 Z" fill="url(#nourGold)"/>
+                        <circle cx="110" cy="34" r="2.5" fill="#111111"/>
+                        <!-- Monogramme NS -->
+                        <text x="110" y="102" text-anchor="middle" font-family="'Playfair Display', serif" font-weight="800" font-size="42" fill="#111111" letter-spacing="2">NS</text>
+                        <!-- Filet doré -->
+                        <line x1="42" y1="112" x2="178" y2="112" stroke="url(#nourGold)" stroke-width="1.5"/>
+                        <!-- Titre NOUR SHOP -->
+                        <text x="110" y="132" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="16" fill="url(#nourGold)" letter-spacing="2.5">NOUR SHOP</text>
+                        <!-- Sous-titre Mode Féminine -->
+                        <text x="110" y="150" text-anchor="middle" font-family="'Playfair Display', serif" font-style="italic" font-weight="600" font-size="13" fill="#111111">Mode Féminine</text>
+                        <!-- Devise -->
+                        <text x="110" y="167" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-weight="600" font-size="7.5" fill="#9E7422" letter-spacing="0.8">Style • Élégance • Confiance</text>
+                        <!-- Slogan -->
+                        <rect x="64" y="175" width="92" height="15" rx="7.5" fill="#111111"/>
+                        <text x="110" y="185" text-anchor="middle" font-family="'Playfair Display', serif" font-style="italic" font-size="8.5" fill="#E5C271">Shoppez avec style !</text>
+                    </svg>
+                </div>
+
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="font-serif text-2xl sm:text-3xl font-extrabold tracking-tight text-noir">NOUR SHOP</h1>
+                        <span class="bg-creme text-or-dark border border-or/40 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full">Abidjan • CI</span>
+                    </div>
+                    <p class="text-xs sm:text-sm font-semibold text-or-dark mt-0.5">Mode Féminine — Style • Élégance • Confiance</p>
+                    <p class="text-xs italic text-noir/70 mt-0.5">« Shoppez avec style ! » • Tél : <a href="tel:+2250749435942" class="font-bold text-noir hover:text-or-dark">07 49 43 59 42</a></p>
+                </div>
+            </div>
+
+            <!-- Boutons d'action En-tête : WhatsApp Direct & Panier -->
+            <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+                <a href="https://api.whatsapp.com/message/DWGCOG35VNT2K1?autoload=1&app_absent=0" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-initial justify-center bg-whatsapp hover:bg-whatsapp-dark text-white font-bold text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-sm transition flex items-center gap-2">
+                    <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+                    <span>WhatsApp</span>
+                </a>
+
+                <button onclick="toggleCart(true)" class="bg-noir hover:bg-noir/90 text-creme border border-or/40 px-4 py-3 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-sm shrink-0">
+                    <svg class="w-4 h-4 text-or" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    <span>Panier</span>
+                    <span id="cart-badge" class="bg-or text-noir text-xs font-extrabold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+        <!-- Bandeau livraison mobile -->
+        <div class="lg:hidden mt-3 pt-2.5 border-t border-or/15 text-center text-[11px] font-medium text-noir/75">
+            🚚 Livraison rapide Abidjan (24h) &amp; Intérieur de la Côte d'Ivoire (48h)
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- VUE 1 : BOUTIQUE CLIENT                                               -->
+    <!-- ===================================================================== -->
+    <main id="client-view" class="block">
+        
+        <!-- SECTION HERO ÉLÉGANTE -->
+        <section class="relative bg-noir text-creme overflow-hidden py-12 sm:py-16 px-4 border-b-2 border-or">
+            <!-- Halo doré décoratif -->
+            <div class="absolute -top-24 right-0 w-80 h-80 rounded-full bg-or/20 blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 left-0 w-72 h-72 rounded-full bg-or/10 blur-3xl pointer-events-none"></div>
+
+            <div class="max-w-7xl mx-auto relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 text-center lg:text-left space-y-5">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-or/15 border border-or/40 text-or-light text-xs font-bold tracking-wider uppercase">
+                        <span>✨ Haute Couture &amp; Prêt-à-Porter Féminin</span>
+                    </div>
+                    <h2 class="font-serif text-3xl sm:text-5xl font-extrabold leading-tight text-white">
+                        Sublimez votre allure avec <span class="text-or">NOUR SHOP</span>
+                    </h2>
+                    <p class="text-base sm:text-lg text-creme/90 font-medium">
+                        <span class="text-or-light font-semibold">Style • Élégance • Confiance — Shoppez avec style !</span>
+                    </p>
+                    <p class="text-sm sm:text-base text-creme/75 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        Découvrez nos créations raffinées à Abidjan : robes de soirée, ensembles chics, grands boubous brodés et accessoires exclusifs. Stock vérifié en temps réel et livraison express.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
+                        <a href="#catalogue" class="w-full sm:w-auto px-7 py-4 rounded-2xl gold-gradient text-noir font-extrabold text-sm sm:text-base shadow-gold hover:opacity-95 transition text-center">
+                            Découvrir la Collection
+                        </a>
+                        <a href="https://api.whatsapp.com/message/DWGCOG35VNT2K1?autoload=1&app_absent=0" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-whatsapp hover:bg-whatsapp-dark text-white font-extrabold text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+                            <span>Commander via WhatsApp</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Encart Vitrine Héro -->
+                <div class="lg:col-span-5">
+                    <div class="bg-creme text-noir rounded-3xl p-5 sm:p-6 border-2 border-or shadow-gold">
+                        <div class="flex items-center justify-between border-b border-or/20 pb-3 mb-4">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-or-dark">Sélection Signature</span>
+                            <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">● Stock en direct</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3.5">
+                            <div class="bg-white rounded-2xl p-3 border border-or/20 text-center">
+                                <div class="h-28 rounded-xl bg-creme flex items-center justify-center mb-2">
+                                    <svg viewBox="0 0 120 140" class="h-24 w-auto">
+                                        <path d="M44 18 L76 18 L84 48 L98 128 L22 128 L36 48 Z" fill="#111111" stroke="#C99A3A" stroke-width="2.5"/>
+                                        <path d="M44 18 Q60 36 76 18" fill="none" stroke="#C99A3A" stroke-width="2.5"/>
+                                        <circle cx="60" cy="70" r="10" fill="none" stroke="#C99A3A" stroke-width="1.8"/>
+                                        <circle cx="60" cy="100" r="13" fill="none" stroke="#C99A3A" stroke-width="1.8"/>
+                                    </svg>
+                                </div>
+                                <p class="font-serif font-bold text-xs sm:text-sm truncate">Robe Sirène Royale</p>
+                                <p class="text-or-dark font-extrabold text-xs sm:text-sm mt-0.5">45 000 FCFA</p>
+                            </div>
+                            <div class="bg-white rounded-2xl p-3 border border-or/20 text-center">
+                                <div class="h-28 rounded-xl bg-creme flex items-center justify-center mb-2">
+                                    <svg viewBox="0 0 120 140" class="h-24 w-auto">
+                                        <path d="M28 20 L92 20 L106 126 L14 126 Z" fill="#C99A3A" stroke="#111111" stroke-width="2.5"/>
+                                        <path d="M48 20 L60 54 L72 20" fill="#111111"/>
+                                        <line x1="60" y1="54" x2="60" y2="126" stroke="#111111" stroke-width="2" stroke-dasharray="4 3"/>
+                                    </svg>
+                                </div>
+                                <p class="font-serif font-bold text-xs sm:text-sm truncate">Boubou Soie &amp; Or</p>
+                                <p class="text-or-dark font-extrabold text-xs sm:text-sm mt-0.5">65 000 FCFA</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-or/20 flex items-center justify-between text-xs text-noir/80 font-medium">
+                            <span>💳 Wave • Orange • MTN • Cash</span>
+                            <span class="font-bold text-noir">Abidjan 24h</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION CATALOGUE & FILTRES -->
+        <section id="catalogue" class="max-w-7xl mx-auto py-10 sm:py-14 px-4">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-or-dark">Catalogue NOUR SHOP</span>
+                    <h3 class="font-serif text-2xl sm:text-4xl font-extrabold text-noir mt-1">Nos Tenues &amp; Créations</h3>
+                </div>
+
+                <!-- Barre de recherche -->
+                <div class="relative w-full md:w-80">
+                    <input type="text" id="search-input" oninput="renderCatalogue()" placeholder="Rechercher une robe, ensemble, sac..." class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white border border-or/30 text-sm focus:outline-none focus:border-or shadow-xs">
+                    <svg class="w-4 h-4 text-noir/45 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+            </div>
+
+            <!-- Filtres par catégories -->
+            <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-4 mb-6">
+                <button onclick="filterByCategory('Toutes les tenues')" data-category="Toutes les tenues" class="cat-filter-btn shrink-0 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-noir text-or border border-noir transition">Toutes les tenues</button>
+                <button onclick="filterByCategory('Robes')" data-category="Robes" class="cat-filter-btn shrink-0 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-noir border border-or/30 hover:border-or transition">Robes</button>
+                <button onclick="filterByCategory('Ensembles')" data-category="Ensembles" class="cat-filter-btn shrink-0 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-noir border border-or/30 hover:border-or transition">Ensembles</button>
+                <button onclick="filterByCategory('Boubous & Tenues Traditionnelles')" data-category="Boubous & Tenues Traditionnelles" class="cat-filter-btn shrink-0 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-noir border border-or/30 hover:border-or transition">Boubous &amp; Tenues Traditionnelles</button>
+                <button onclick="filterByCategory('Accessoires & Sacs')" data-category="Accessoires & Sacs" class="cat-filter-btn shrink-0 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-noir border border-or/30 hover:border-or transition">Accessoires &amp; Sacs</button>
+            </div>
+
+            <!-- Grille Produits -->
+            <div id="catalogue-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Généré dynamiquement par JS -->
+            </div>
+        </section>
+
+        <!-- SECTION ENGAGEMENTS -->
+        <section class="bg-white border-t border-or/20 py-10 px-4">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="p-6 rounded-3xl bg-creme border border-or/25">
+                    <div class="w-10 h-10 rounded-2xl bg-noir text-or flex items-center justify-center font-bold mb-3">1</div>
+                    <h4 class="font-serif font-bold text-lg text-noir">Qualité &amp; Élégance</h4>
+                    <p class="text-xs sm:text-sm text-noir/75 mt-1">Tissus nobles (Wax, Soie, Bazin) et finitions soignées pour révéler votre confiance.</p>
+                </div>
+                <div class="p-6 rounded-3xl bg-creme border border-or/25">
+                    <div class="w-10 h-10 rounded-2xl bg-noir text-or flex items-center justify-center font-bold mb-3">2</div>
+                    <h4 class="font-serif font-bold text-lg text-noir">Commande Simple sur WhatsApp</h4>
+                    <p class="text-xs sm:text-sm text-noir/75 mt-1">Commandez directement en un clic ou validez votre panier avec récapitulatif automatique.</p>
+                </div>
+                <div class="p-6 rounded-3xl bg-creme border border-or/25">
+                    <div class="w-10 h-10 rounded-2xl bg-noir text-or flex items-center justify-center font-bold mb-3">3</div>
+                    <h4 class="font-serif font-bold text-lg text-noir">Livraison Express Côte d'Ivoire</h4>
+                    <p class="text-xs sm:text-sm text-noir/75 mt-1">Expédition sous 24h à Abidjan et 48h dans toutes les villes de l'intérieur.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- VUE 2 : ESPACE PROPRIÉTAIRE (GESTION)                                 -->
+    <!-- ===================================================================== -->
+    <section id="owner-view" class="hidden max-w-7xl mx-auto py-8 sm:py-12 px-4">
+        
+        <!-- En-tête Gestion -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-or/30">
+            <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-noir text-or text-xs font-bold mb-2">
+                    🔐 Espace Propriétaire NOUR SHOP
+                </span>
+                <h2 class="font-serif text-2xl sm:text-4xl font-extrabold text-noir">Gestion de la Boutique &amp; Stocks</h2>
+                <p class="text-xs sm:text-sm text-noir/70 mt-1">Toutes vos modifications sont sauvegardées instantanément et visibles côté client.</p>
+            </div>
+            <button onclick="switchView('client')" class="px-5 py-3 rounded-2xl bg-noir text-creme hover:bg-or hover:text-noir font-bold text-xs sm:text-sm transition self-start sm:self-auto">
+                ← Retour à la Boutique Client
+            </button>
+        </div>
+
+        <!-- STATISTIQUES EN DIRECT -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white rounded-3xl p-5 border border-or/25 shadow-soft">
+                <p class="text-xs font-bold text-noir/60 uppercase">Articles au Catalogue</p>
+                <p id="kpi-articles" class="font-serif text-2xl sm:text-3xl font-extrabold text-noir mt-1">0</p>
+            </div>
+            <div class="bg-white rounded-3xl p-5 border border-or/25 shadow-soft">
+                <p class="text-xs font-bold text-noir/60 uppercase">Stock Total (Pièces)</p>
+                <p id="kpi-total-stock" class="font-serif text-2xl sm:text-3xl font-extrabold text-noir mt-1">0</p>
+            </div>
+            <div class="bg-white rounded-3xl p-5 border border-or/25 shadow-soft">
+                <p class="text-xs font-bold text-noir/60 uppercase">Alertes Stock Faible (≤ 2)</p>
+                <p id="kpi-low-stock" class="font-serif text-2xl sm:text-3xl font-extrabold text-red-600 mt-1">0</p>
+            </div>
+            <div class="bg-white rounded-3xl p-5 border border-or/25 shadow-soft">
+                <p class="text-xs font-bold text-noir/60 uppercase">Valeur du Stock</p>
+                <p id="kpi-stock-value" class="font-serif text-xl sm:text-2xl font-extrabold text-or-dark mt-1">0 FCFA</p>
+            </div>
+        </div>
+
+        <!-- GRILLE : AJOUTER UN ARTICLE + PERSONNALISER LE LOGO -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-10">
+            
+            <!-- FORMULAIRE D'AJOUT D'ARTICLE -->
+            <div class="lg:col-span-8 bg-white rounded-3xl p-6 sm:p-8 border border-or/30 shadow-soft">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-2xl gold-gradient text-noir flex items-center justify-center font-extrabold text-xl">+</div>
+                    <div>
+                        <h3 class="font-serif text-xl sm:text-2xl font-extrabold text-noir">Ajouter un Nouvel Article</h3>
+                        <p class="text-xs text-noir/65">Publiez une nouvelle tenue directement dans le catalogue client.</p>
+                    </div>
+                </div>
+
+                <form id="add-article-form" onsubmit="handleAddArticle(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-noir uppercase mb-1.5">Nom de l'article *</label>
+                            <input type="text" id="input-name" required placeholder="Ex: Robe de Soirée Éclat d'Or" class="w-full px-4 py-3 rounded-2xl bg-creme/60 border border-or/30 text-sm focus:outline-none focus:border-or">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-noir uppercase mb-1.5">Catégorie *</label>
+                            <select id="input-category" class="w-full px-4 py-3 rounded-2xl bg-creme/60 border border-or/30 text-sm focus:outline-none focus:border-or">
+                                <option value="Robes">Robes</option>
+                                <option value="Ensembles">Ensembles</option>
+                                <option value="Boubous & Tenues Traditionnelles">Boubous &amp; Tenues Traditionnelles</option>
+                                <option value="Accessoires & Sacs">Accessoires &amp; Sacs</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-noir uppercase mb-1.5">Prix (FCFA) *</label>
+                            <input type="number" id="input-price" required min="500" step="500" placeholder="Ex: 40000" class="w-full px-4 py-3 rounded-2xl bg-creme/60 border border-or/30 text-sm focus:outline-none focus:border-or">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-noir uppercase mb-1.5">Stock Initial *</label>
+                            <input type="number" id="input-stock" required min="0" value="5" class="w-full px-4 py-3 rounded-2xl bg-creme/60 border border-or/30 text-sm focus:outline-none focus:border-or">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-noir uppercase mb-1.5">Description</label>
+                        <textarea id="input-desc" rows="2" placeholder="Détails sur le tissu, la coupe, les finitions..." class="w-full px-4 py-3 rounded-2xl bg-creme/60 border border-or/30 text-sm focus:outline-none focus:border-or"></textarea>
+                    </div>
+
+                    <!-- Import Photo locale via FileReader -->
+                    <div class="bg-creme rounded-2xl p-4 border border-or/30">
+                        <label class="block text-xs font-bold text-noir uppercase mb-2">Photo de l'article (Galerie téléphone / ordinateur)</label>
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                            <label class="cursor-pointer bg-noir text-creme hover:bg-or hover:text-noir transition px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                <span>Importer une photo</span>
+                                <input type="file" id="input-photo" accept="image/*" onchange="handleArticlePhotoSelect(event)" class="hidden">
+                            </label>
+                            <span id="photo-status" class="text-xs text-noir/60">Aucune photo choisie (illustration élégante par défaut)</span>
+                        </div>
+                        <div id="photo-preview-wrap" class="hidden mt-3 items-center gap-3">
+                            <img id="photo-preview-img" src="" alt="Aperçu article" class="w-16 h-16 rounded-xl object-cover border-2 border-or">
+                            <button type="button" onclick="clearSelectedArticlePhoto()" class="text-xs text-red-600 font-semibold hover:underline">Retirer la photo</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-4 rounded-2xl gold-gradient text-noir font-extrabold text-sm sm:text-base shadow-gold hover:opacity-95 transition">
+                        Ajouter l'article au catalogue
+                    </button>
+                </form>
+            </div>
+
+            <!-- PERSONNALISATION LOGO & INFOS BOUTIQUE -->
+            <div class="lg:col-span-4 bg-white rounded-3xl p-6 sm:p-8 border border-or/30 shadow-soft flex flex-col justify-between space-y-6">
+                <div>
+                    <h3 class="font-serif text-xl sm:text-2xl font-extrabold text-noir mb-2">Identité &amp; Logo</h3>
+                    <p class="text-xs text-noir/65 mb-5">Importez votre logo NOUR SHOP depuis votre téléphone pour l'afficher en haut de la boutique.</p>
+
+                    <div class="bg-creme rounded-2xl p-4 border border-or/30 text-center space-y-3">
+                        <p class="text-xs font-bold text-noir uppercase">Logo de la boutique</p>
+                        <label class="w-full cursor-pointer bg-noir text-or hover:bg-noir/90 transition px-4 py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                            <span>Importer / Remplacer le Logo</span>
+                            <input type="file" accept="image/*" onchange="handleLogoImport(event)" class="hidden">
+                        </label>
+                        <button type="button" onclick="resetLogoToDefault()" class="text-[11px] text-noir/65 hover:text-red-600 underline">
+                            Rétablir l'emblème circulaire NS par défaut
+                        </button>
+                    </div>
+
+                    <div class="mt-5 space-y-2 text-xs bg-creme/50 p-4 rounded-2xl border border-or/20">
+                        <p class="font-bold text-noir">Coordonnées configurées :</p>
+                        <p class="text-noir/80">📞 Tél : <strong>07 49 43 59 42</strong></p>
+                        <p class="text-noir/80 break-all">💬 WhatsApp : <span class="text-emerald-700 font-semibold">Lien direct actif</span></p>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-or/20 text-center">
+                    <button type="button" onclick="resetCatalogueToDefault()" class="text-xs font-bold text-red-600 hover:underline">
+                        Réinitialiser les 6 articles par défaut
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- LISTE DE GESTION DES ARTICLES & STOCKS -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-or/30 shadow-soft">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                <div>
+                    <h3 class="font-serif text-xl sm:text-2xl font-extrabold text-noir">Inventaire &amp; Tarifs en Direct</h3>
+                    <p class="text-xs text-noir/65">Modifiez les stocks (+1 / -1 ou saisie directe) et les prix en FCFA.</p>
+                </div>
+                <span class="text-xs font-bold bg-red-50 text-red-700 border border-red-200 px-3 py-1.5 rounded-full self-start sm:self-auto">
+                    Alerte stock faible ≤ 2 pièces
+                </span>
+            </div>
+
+            <div id="owner-inventory-list" class="space-y-4">
+                <!-- Généré dynamiquement par JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANIER LATÉRAL (DRAWER)                                               -->
+    <!-- ===================================================================== -->
+    <div id="cart-backdrop" onclick="toggleCart(false)" class="fixed inset-0 bg-noir/60 backdrop-blur-xs z-50 hidden"></div>
+    <aside id="cart-panel" class="fixed top-0 right-0 h-full w-full max-w-md bg-creme z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col border-l-2 border-or">
+        
+        <!-- En-tête Panier -->
+        <div class="bg-noir text-creme p-5 flex items-center justify-between border-b border-or/30">
+            <div>
+                <h3 class="font-serif text-lg font-extrabold text-white">Votre Panier NOUR SHOP</h3>
+                <p class="text-[11px] text-or-light">Style • Élégance • Confiance</p>
+            </div>
+            <button onclick="toggleCart(false)" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <!-- Contenu du panier -->
+        <div id="cart-list" class="flex-1 overflow-y-auto p-5 space-y-3.5">
+            <!-- Généré par JS -->
+        </div>
+
+        <!-- Infos de livraison & Validation WhatsApp -->
+        <div class="bg-white p-5 border-t border-or/30 space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-[11px] font-bold text-noir uppercase mb-1">Votre Nom</label>
+                    <input type="text" id="client-name" placeholder="Ex: Aminata Koné" class="w-full px-3 py-2 rounded-xl bg-creme/70 border border-or/30 text-xs focus:outline-none focus:border-or">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-noir uppercase mb-1">Commune / Ville</label>
+                    <input type="text" id="client-location" placeholder="Ex: Cocody Angré" class="w-full px-3 py-2 rounded-xl bg-creme/70 border border-or/30 text-xs focus:outline-none focus:border-or">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-or/20">
+                <span class="text-sm font-bold text-noir/75">Total commande :</span>
+                <span id="cart-total" class="font-serif text-2xl font-extrabold text-noir">0 FCFA</span>
+            </div>
+
+            <button onclick="validateCartToWhatsApp()" class="w-full py-4 rounded-2xl bg-whatsapp hover:bg-whatsapp-dark text-white font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+                <span>Commander via WhatsApp</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- PIED DE PAGE                                                          -->
+    <!-- ===================================================================== -->
+    <footer class="bg-noir text-creme/80 py-10 px-4 border-t border-or/30 text-center">
+        <div class="max-w-7xl mx-auto space-y-2.5">
+            <p class="font-serif text-xl font-extrabold text-or">NOUR SHOP — Mode Féminine</p>
+            <p class="text-xs sm:text-sm font-medium text-creme">Style • Élégance • Confiance — « Shoppez avec style ! »</p>
+            <p class="text-xs text-creme/70">Abidjan, Côte d'Ivoire • Téléphone Propriétaire : <a href="tel:+2250749435942" class="text-white font-bold hover:text-or">07 49 43 59 42</a></p>
+            <div class="pt-2">
+                <a href="https://api.whatsapp.com/message/DWGCOG35VNT2K1?autoload=1&app_absent=0" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-bold text-whatsapp hover:underline">
+                    <span>Contacter NOUR SHOP sur WhatsApp</span>
+                </a>
+            </div>
+            <p class="text-[11px] text-creme/40 pt-3">&copy; 2026 NOUR SHOP Abidjan. Tous droits réservés.</p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT : SYNCHRONISATION LOCALSTORAGE, PANIER & GESTION           -->
+    <!-- ===================================================================== -->
+    <!-- Firebase SDK compat : Authentification + Cloud Firestore -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+    <script>
+        const WHATSAPP_DIRECT_URL = 'https://api.whatsapp.com/message/DWGCOG35VNT2K1?autoload=1&app_absent=0';
+        const KEY_PRODUCTS = 'nourshop_catalogue_v1';
+        const KEY_LOGO = 'nourshop_custom_logo_v1';
+
+        // Configuration Firebase NOUR SHOP
+        const firebaseConfig = {
+            apiKey: "AIzaSyCoHrTiIWlkHthgfAaxtu3app8PUYfPvIs",
+            authDomain: "nour-shop-50144.firebaseapp.com",
+            projectId: "nour-shop-50144",
+            storageBucket: "nour-shop-50144.firebasestorage.app",
+            messagingSenderId: "491140387541",
+            appId: "1:491140387541:web:52a67b45da01ed85acc85c",
+            measurementId: "G-8R6PKK7WHR"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const nourAuth = firebase.auth();
+        const nourDb = firebase.firestore();
+        const OWNER_UID = "kCsrJMNh97QsoSTnA9CETnVqfYo1";
+        const CATALOGUE_DOC = nourDb.collection("ownerData").doc("catalogue");
+        let firebaseOwnerConnected = false;
+
+        async function connectNourFirebase() {
+            const email = prompt("Adresse e-mail de ton compte Firebase NOUR SHOP :");
+            if (!email) return;
+            const password = prompt("Mot de passe Firebase (ne le partage avec personne) :");
+            if (!password) return;
+            try {
+                const credential = await nourAuth.signInWithEmailAndPassword(email.trim(), password);
+                if (credential.user.uid !== OWNER_UID) {
+                    await nourAuth.signOut();
+                    showToast("Ce compte n'est pas autorisé à gérer NOUR SHOP.", "error");
+                    return;
+                }
+                firebaseOwnerConnected = true;
+                const cloudDoc = await CATALOGUE_DOC.get();
+                if (cloudDoc.exists && Array.isArray(cloudDoc.data().products)) {
+                    catalogue = cloudDoc.data().products;
+                    localStorage.setItem(KEY_PRODUCTS, JSON.stringify(catalogue));
+                } else {
+                    await CATALOGUE_DOC.set({ products: catalogue, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+                }
+                catalogue.forEach(item => { if (!chosenSizes[item.id]) chosenSizes[item.id] = "M"; });
+                renderCatalogue();
+                renderOwnerInventory();
+                updateOwnerKPIs();
+                showToast("NOUR SHOP connecté à Firebase : catalogue synchronisé.");
+                updateFirebaseButton();
+            } catch (error) {
+                showToast("Connexion Firebase impossible : " + (error.message || error), "error");
+            }
+        }
+
+        async function disconnectNourFirebase() {
+            try {
+                await nourAuth.signOut();
+                firebaseOwnerConnected = false;
+                updateFirebaseButton();
+                showToast("Compte Firebase déconnecté.");
+            } catch (error) {
+                showToast("Déconnexion impossible.", "error");
+            }
+        }
+
+        function updateFirebaseButton() {
+            const btn = document.getElementById("firebase-login-btn");
+            if (!btn) return;
+            btn.textContent = firebaseOwnerConnected ? "Déconnexion Firebase" : "Connexion Firebase";
+            btn.onclick = firebaseOwnerConnected ? disconnectNourFirebase : connectNourFirebase;
+        }
+
+        nourAuth.onAuthStateChanged(async user => {
+            firebaseOwnerConnected = !!user && user.uid === OWNER_UID;
+            if (user && !firebaseOwnerConnected) await nourAuth.signOut();
+            updateFirebaseButton();
+        });
+
+
+        // Illustrations vectorielles soignées pour les 6 tenues pré-remplies
+        const VECTOR_GALLERY = {
+            robeSirene: `<svg viewBox="0 0 220 240" class="w-full h-full p-4"><rect width="220" height="240" rx="18" fill="#FAF5EC"/><path d="M82 32 L138 32 L148 82 L170 212 L50 212 L72 82 Z" fill="#111111" stroke="#C99A3A" stroke-width="3"/><path d="M82 32 Q110 56 138 32" fill="none" stroke="#C99A3A" stroke-width="3"/><circle cx="110" cy="105" r="15" fill="none" stroke="#C99A3A" stroke-width="2"/><circle cx="110" cy="105" r="5" fill="#C99A3A"/><circle cx="110" cy="158" r="20" fill="none" stroke="#C99A3A" stroke-width="2"/><path d="M68 190 Q110 174 152 190" fill="none" stroke="#C99A3A" stroke-width="2.5"/></svg>`,
+            boubouSoie: `<svg viewBox="0 0 220 240" class="w-full h-full p-4"><rect width="220" height="240" rx="18" fill="#FAF5EC"/><path d="M48 36 L172 36 L192 208 L28 208 Z" fill="#C99A3A" stroke="#111111" stroke-width="2.5"/><path d="M88 36 L110 92 L132 36" fill="#111111"/><path d="M80 36 L110 104 L140 36" fill="none" stroke="#FFFFFF" stroke-width="2"/><line x1="110" y1="104" x2="110" y2="208" stroke="#111111" stroke-width="3" stroke-dasharray="6 4"/><circle cx="110" cy="126" r="4" fill="#FFFFFF"/><circle cx="110" cy="148" r="4" fill="#FFFFFF"/></svg>`,
+            ensembleTailleur: `<svg viewBox="0 0 220 240" class="w-full h-full p-4"><rect width="220" height="240" rx="18" fill="#FAF5EC"/><path d="M72 32 L148 32 L158 104 L62 104 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.5"/><path d="M96 32 L110 72 L124 32" fill="none" stroke="#C99A3A" stroke-width="2.5"/><rect x="62" y="96" width="96" height="10" fill="#C99A3A"/><path d="M66 110 L154 110 L160 212 L116 212 L110 148 L104 212 L60 212 Z" fill="#111111" stroke="#C99A3A" stroke-width="2"/></svg>`,
+            bazinBrodé: `<svg viewBox="0 0 220 240" class="w-full h-full p-4"><rect width="220" height="240" rx="18" fill="#FAF5EC"/><path d="M52 34 L168 34 L184 208 L36 208 Z" fill="#182848" stroke="#C99A3A" stroke-width="3"/><path d="M90 34 L110 84 L130 34" fill="#C99A3A"/><rect x="96" y="84" width="28" height="70" rx="8" fill="none" stroke="#C99A3A" stroke-width="2.5"/><line x1="40" y1="190" x2="180" y2="190" stroke="#C99A3A" stroke-width="3"/></svg>`,
+            robeCocktail: `<svg viewBox="0 0 220 240" class="w-full h-full p-4"><rect width="220" height="240" rx="18" fill="#FAF5EC"/><path d="M78 34 L142 34 L148 88 L168 202 L52 202 L72 88 Z" fill="#8E2430" stroke="#C99A3A" stroke-width="2.5"/><rect x="72" y="85" width="76" height="10" fill="#C99A3A"/><circle cx="110" cy="60" r="6" fill="#C99A3A"/><path d="M62 175 Q110 192 158 175" fill="none" stroke="#C99A3A" stroke-width="2"/></svg>`,
+            sacMainLuxe: `<svg viewBox="0 0 220 240" class="w-full h-full p-4"><rect width="220" height="240" rx="18" fill="#FAF5EC"/><path d="M84 85 C84 48, 136 48, 136 85" fill="none" stroke="#C99A3A" stroke-width="5"/><path d="M58 85 L162 85 L172 195 L48 195 Z" fill="#111111" stroke="#C99A3A" stroke-width="3"/><text x="110" y="148" text-anchor="middle" font-family="'Playfair Display', serif" font-weight="700" font-size="24" fill="#C99A3A">NS</text><line x1="75" y1="162" x2="145" y2="162" stroke="#C99A3A" stroke-width="1.5"/></svg>`
+        };
+
+        // 6 Tenues féminines pré-remplies
+        const INITIAL_PRODUCTS = [
+            {
+                id: 'ns-101',
+                name: 'Robe Sirène Royale Wax & Or',
+                category: 'Robes',
+                price: 45000,
+                stock: 5,
+                description: 'Robe longue coupe sirène sublimée par des motifs dorés et une finition haute couture.',
+                vectorKey: 'robeSirene',
+                photo: ''
+            },
+            {
+                id: 'ns-102',
+                name: 'Grand Boubou Soie Dorée',
+                category: 'Boubous & Tenues Traditionnelles',
+                price: 65000,
+                stock: 3,
+                description: 'Boubou ample en soie fluide avec plastron brodé à la main. Élégance assurée.',
+                vectorKey: 'boubouSoie',
+                photo: ''
+            },
+            {
+                id: 'ns-103',
+                name: 'Ensemble Tailleur Chic Abidjan',
+                category: 'Ensembles',
+                price: 38000,
+                stock: 4,
+                description: 'Veste cintrée blanche avec ceinture dorée et pantalon palazzo noir fluide.',
+                vectorKey: 'ensembleTailleur',
+                photo: ''
+            },
+            {
+                id: 'ns-104',
+                name: 'Ensemble Bazin Riche Brodé Or',
+                category: 'Boubous & Tenues Traditionnelles',
+                price: 55000,
+                stock: 2,
+                description: 'Bazin premium bleu nuit rehaussé de broderies fil d’or. Idéal pour vos cérémonies.',
+                vectorKey: 'bazinBrodé',
+                photo: ''
+            },
+            {
+                id: 'ns-105',
+                name: 'Robe Cocktail Velours & Or',
+                category: 'Robes',
+                price: 35000,
+                stock: 6,
+                description: 'Robe midi évasée bordeaux avec taille marquée dorée. Style et confiance au quotidien.',
+                vectorKey: 'robeCocktail',
+                photo: ''
+            },
+            {
+                id: 'ns-106',
+                name: 'Sac à Main Signature NS Luxe',
+                category: 'Accessoires & Sacs',
+                price: 25000,
+                stock: 2,
+                description: 'Sac structuré noir et or signé NOUR SHOP avec bandoulière amovible.',
+                vectorKey: 'sacMainLuxe',
+                photo: ''
+            }
+        ];
+
+        // Variables d'état
+        let catalogue = [];
+        let cart = [];
+        let currentCategory = 'Toutes les tenues';
+        let chosenSizes = {};
+        let uploadedArticlePhotoBase64 = '';
+
+        // Initialisation au chargement
+        window.onload = function() {
+            loadFromLocalStorage();
+            applyCustomLogo();
+            renderCatalogue();
+            renderOwnerInventory();
+            updateOwnerKPIs();
+        };
+
+        // Chargement localStorage
+        function loadFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(KEY_PRODUCTS);
+                catalogue = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
+                catalogue.forEach(item => {
+                    if (!chosenSizes[item.id]) chosenSizes[item.id] = 'M';
+                });
+            } catch (err) {
+                catalogue = JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
+            }
+        }
+
+        // Sauvegarde et synchronisation en direct
+        function syncAndSave() {
+            try {
+                localStorage.setItem(KEY_PRODUCTS, JSON.stringify(catalogue));
+                if (firebaseOwnerConnected && nourAuth.currentUser && nourAuth.currentUser.uid === OWNER_UID) {
+                    CATALOGUE_DOC.set({
+                        products: catalogue,
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    }).catch(error => showToast("Sauvegarde Firebase échouée : " + error.message, "error"));
+                }
+                renderCatalogue();
+                renderOwnerInventory();
+                updateOwnerKPIs();
+            } catch (err) {
+                showToast('Stockage plein : essayez une image plus légère.', 'error');
+            }
+        }
+
+        // Formater montant FCFA
+        function formatPrice(val) {
+            return Number(val).toLocaleString('fr-FR') + ' FCFA';
+        }
+
+        // Basculer entre Boutique Client et Accès Propriétaire
+        function switchView(target) {
+            const clientView = document.getElementById('client-view');
+            const ownerView = document.getElementById('owner-view');
+            const tabClient = document.getElementById('tab-client');
+            const tabOwner = document.getElementById('tab-owner');
+
+            if (target === 'client') {
+                clientView.classList.remove('hidden');
+                ownerView.classList.add('hidden');
+                tabClient.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all bg-or text-noir shadow-xs flex items-center justify-center gap-2';
+                tabOwner.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all text-creme hover:text-or flex items-center justify-center gap-2';
+                renderCatalogue();
+            } else {
+                clientView.classList.add('hidden');
+                ownerView.classList.remove('hidden');
+                tabOwner.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all bg-or text-noir shadow-xs flex items-center justify-center gap-2';
+                tabClient.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all text-creme hover:text-or flex items-center justify-center gap-2';
+                renderOwnerInventory();
+                updateOwnerKPIs();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =====================================================================
+        // GESTION DU LOGO (IMPORT / REMPLACEMENT VIA FILEREADER)
+        // =====================================================================
+        function handleLogoImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const dim = 280;
+                    canvas.width = dim;
+                    canvas.height = dim;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, dim, dim);
+                    const base64Logo = canvas.toDataURL('image/png', 0.9);
+                    localStorage.setItem(KEY_LOGO, base64Logo);
+                    applyCustomLogo();
+                    showToast('Nouveau logo NOUR SHOP enregistré !', 'success');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function applyCustomLogo() {
+            const savedLogo = localStorage.getItem(KEY_LOGO);
+            const wrapper = document.getElementById('logo-wrapper');
+            if (savedLogo) {
+                wrapper.innerHTML = `<img src="${savedLogo}" alt="Logo NOUR SHOP" class="w-full h-full object-cover">`;
+            } else {
+                wrapper.innerHTML = `
+                    <svg viewBox="0 0 220 220" class="w-full h-full">
+                        <defs>
+                            <linearGradient id="nourGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#E5C271"/>
+                                <stop offset="50%" stop-color="#C99A3A"/>
+                                <stop offset="100%" stop-color="#9A6F1E"/>
+                            </linearGradient>
+                        </defs>
+                        <circle cx="110" cy="110" r="107" fill="#FFFFFF" stroke="url(#nourGold)" stroke-width="5"/>
+                        <circle cx="110" cy="110" r="98" fill="none" stroke="url(#nourGold)" stroke-width="1.2" stroke-dasharray="3 3"/>
+                        <path d="M84 44 L94 56 L110 38 L126 56 L136 44 L132 62 L88 62 Z" fill="url(#nourGold)"/>
+                        <circle cx="110" cy="34" r="2.5" fill="#111111"/>
+                        <text x="110" y="102" text-anchor="middle" font-family="'Playfair Display', serif" font-weight="800" font-size="42" fill="#111111" letter-spacing="2">NS</text>
+                        <line x1="42" y1="112" x2="178" y2="112" stroke="url(#nourGold)" stroke-width="1.5"/>
+                        <text x="110" y="132" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="16" fill="url(#nourGold)" letter-spacing="2.5">NOUR SHOP</text>
+                        <text x="110" y="150" text-anchor="middle" font-family="'Playfair Display', serif" font-style="italic" font-weight="600" font-size="13" fill="#111111">Mode Féminine</text>
+                        <text x="110" y="167" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-weight="600" font-size="7.5" fill="#9E7422" letter-spacing="0.8">Style • Élégance • Confiance</text>
+                        <rect x="64" y="175" width="92" height="15" rx="7.5" fill="#111111"/>
+                        <text x="110" y="185" text-anchor="middle" font-family="'Playfair Display', serif" font-style="italic" font-size="8.5" fill="#E5C271">Shoppez avec style !</text>
+                    </svg>
+                `;
+            }
+        }
+
+        function resetLogoToDefault() {
+            localStorage.removeItem(KEY_LOGO);
+            applyCustomLogo();
+            showToast('Emblème circulaire NS rétabli.', 'info');
+        }
+
+        // =====================================================================
+        // RENDU DU CATALOGUE CLIENT
+        // =====================================================================
+        function filterByCategory(category) {
+            currentCategory = category;
+            document.querySelectorAll('.cat-filter-btn').forEach(btn => {
+                if (btn.dataset.category === category) {
+                    btn.className = 'cat-filter-btn shrink-0 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-noir text-or border border-noir transition';
+                } else {
+                    btn.className = 'cat-filter-btn shrink-0 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-noir border border-or/30 hover:border-or transition';
+                }
+            });
+            renderCatalogue();
+        }
+
+        function chooseSize(productId, size) {
+            chosenSizes[productId] = size;
+            renderCatalogue();
+        }
+
+        function getVisualMarkup(item) {
+            if (item.photo) {
+                return `<img src="${item.photo}" alt="${item.name}" onerror="this.src='https://placehold.co/400x450/FAF5EC/C99A3A?text=NOUR+SHOP'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">`;
+            }
+            return VECTOR_GALLERY[item.vectorKey] || VECTOR_GALLERY.robeSirene;
+        }
+
+        function renderCatalogue() {
+            const grid = document.getElementById('catalogue-grid');
+            const search = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+
+            const list = catalogue.filter(item => {
+                const okCat = currentCategory === 'Toutes les tenues' || item.category === currentCategory;
+                const okSearch = item.name.toLowerCase().includes(search) || (item.description && item.description.toLowerCase().includes(search));
+                return okCat && okSearch;
+            });
+
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-or/25">
+                        <p class="font-serif text-xl font-bold text-noir">Aucun article trouvé</p>
+                        <p class="text-xs sm:text-sm text-noir/65 mt-1">Essayez une autre catégorie ou effacez votre recherche.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = list.map(item => {
+                const activeSize = chosenSizes[item.id] || 'M';
+                const outOfStock = item.stock <= 0;
+                const limitedStock = item.stock > 0 && item.stock <= 2;
+
+                let statusBadge = `<span class="bg-emerald-600 text-white text-[11px] font-bold px-3 py-1 rounded-full">En stock (${item.stock})</span>`;
+                if (outOfStock) {
+                    statusBadge = `<span class="bg-red-600 text-white text-[11px] font-bold px-3 py-1 rounded-full">Rupture de stock</span>`;
+                } else if (limitedStock) {
+                    statusBadge = `<span class="bg-amber-400 text-noir text-[11px] font-extrabold px-3 py-1 rounded-full">Stock limité (${item.stock} restant${item.stock > 1 ? 's' : ''})</span>`;
+                }
+
+                const sizeButtons = ['S', 'M', 'L', 'XL'].map(sz => {
+                    const selected = activeSize === sz;
+                    return `<button type="button" onclick="chooseSize('${item.id}', '${sz}')" class="w-9 h-9 rounded-xl text-xs font-extrabold border transition ${selected ? 'bg-noir text-or border-noir' : 'bg-creme/70 text-noir border-or/30 hover:border-or'}">${sz}</button>`;
+                }).join('');
+
+                return `
+                    <article class="group bg-white rounded-3xl border border-or/25 overflow-hidden shadow-soft hover:shadow-gold transition-all duration-300 flex flex-col">
+                        <!-- Zone Visuelle -->
+                        <div class="relative h-64 sm:h-72 bg-creme overflow-hidden">
+                            ${getVisualMarkup(item)}
+                            <div class="absolute top-3 left-3">${statusBadge}</div>
+                            <div class="absolute top-3 right-3">
+                                <span class="bg-white/95 text-noir text-[10px] font-bold px-2.5 py-1 rounded-full border border-or/30">${item.category}</span>
+                            </div>
+                        </div>
+
+                        <!-- Contenu Fiche Produit -->
+                        <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
+                            <div>
+                                <h4 class="font-serif text-xl font-extrabold text-noir group-hover:text-or-dark transition">${item.name}</h4>
+                                <p class="text-lg sm:text-xl font-extrabold text-or-dark mt-1">${formatPrice(item.price)}</p>
+                                <p class="text-xs text-noir/70 mt-2 line-clamp-2">${item.description || 'Création exclusive NOUR SHOP Abidjan.'}</p>
+                            </div>
+
+                            <div class="space-y-4 pt-3 border-t border-or/15">
+                                <!-- Tailles -->
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-semibold text-noir/75">Taille : <strong class="text-noir">${activeSize}</strong></span>
+                                    <div class="flex items-center gap-1.5">${sizeButtons}</div>
+                                </div>
+
+                                <!-- Boutons Panier & WhatsApp Direct -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    <button type="button" onclick="addProductToCart('${item.id}')" ${outOfStock ? 'disabled' : ''} class="w-full py-3 px-3 rounded-2xl font-extrabold text-xs transition flex items-center justify-center gap-1.5 ${outOfStock ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'gold-gradient text-noir shadow-xs hover:opacity-95 active:scale-95'}">
+                                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                                        <span>${outOfStock ? 'Épuisé' : 'Ajouter au panier'}</span>
+                                    </button>
+
+                                    <a href="${WHATSAPP_DIRECT_URL}" target="_blank" rel="noopener noreferrer" onclick="prepareDirectWhatsApp('${item.name}', '${activeSize}', ${item.price})" class="w-full py-3 px-3 rounded-2xl bg-whatsapp hover:bg-whatsapp-dark text-white font-extrabold text-xs transition flex items-center justify-center gap-1.5 shadow-xs active:scale-95">
+                                        <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+                                        <span>WhatsApp</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // Copie silencieuse du détail produit dans le presse-papier lors du clic direct WhatsApp
+        function prepareDirectWhatsApp(name, size, price) {
+            const summary = `Bonjour NOUR SHOP ! Je souhaite commander : ${name} (Taille ${size}) - ${formatPrice(price)}.`;
+            copyTextToClipboard(summary);
+            showToast('Détails copiés ! Collez le message sur WhatsApp si besoin.', 'info');
+        }
+
+        // =====================================================================
+        // GESTION DU PANIER LATÉRAL (DRAWER)
+        // =====================================================================
+        function toggleCart(show) {
+            const backdrop = document.getElementById('cart-backdrop');
+            const panel = document.getElementById('cart-panel');
+            if (show) {
+                backdrop.classList.remove('hidden');
+                setTimeout(() => panel.classList.remove('translate-x-full'), 10);
+                renderCartPanel();
+            } else {
+                panel.classList.add('translate-x-full');
+                setTimeout(() => backdrop.classList.add('hidden'), 300);
+            }
+        }
+
+        function addProductToCart(productId) {
+            const product = catalogue.find(p => p.id === productId);
+            if (!product || product.stock <= 0) return;
+
+            const size = chosenSizes[productId] || 'M';
+            const totalQtyInCart = cart.filter(c => c.id === productId).reduce((acc, c) => acc + c.qty, 0);
+
+            if (totalQtyInCart >= product.stock) {
+                showToast(`Stock maximum atteint pour "${product.name}" (${product.stock} en stock).`, 'warning');
+                return;
+            }
+
+            const existing = cart.find(c => c.id === productId && c.size === size);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    size: size,
+                    qty: 1
+                });
+            }
+
+            updateCartCounter();
+            showToast(`"${product.name}" (Taille ${size}) ajouté au panier !`, 'success');
+        }
+
+        function changeCartItemQty(index, delta) {
+            const item = cart[index];
+            if (!item) return;
+
+            if (delta > 0) {
+                const product = catalogue.find(p => p.id === item.id);
+                const totalInCart = cart.filter(c => c.id === item.id).reduce((acc, c) => acc + c.qty, 0);
+                if (product && totalInCart >= product.stock) {
+                    showToast('Quantité maximale en stock atteinte.', 'warning');
+                    return;
+                }
+            }
+
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart.splice(index, 1);
+            }
+            updateCartCounter();
+            renderCartPanel();
+        }
+
+        function updateCartCounter() {
+            const count = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cart-badge').textContent = count;
+        }
+
+        function renderCartPanel() {
+            const listEl = document.getElementById('cart-list');
+            const totalEl = document.getElementById('cart-total');
+
+            if (cart.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-12 space-y-2">
+                        <p class="font-serif text-lg font-bold text-noir">Votre panier est vide</p>
+                        <p class="text-xs text-noir/65">Choisissez vos tenues préférées dans le catalogue NOUR SHOP.</p>
+                    </div>
+                `;
+                totalEl.textContent = '0 FCFA';
+                return;
+            }
+
+            let total = 0;
+            listEl.innerHTML = cart.map((item, idx) => {
+                const sub = item.price * item.qty;
+                total += sub;
+                return `
+                    <div class="bg-white rounded-2xl p-4 border border-or/25 flex items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <h5 class="font-serif font-bold text-sm text-noir truncate">${item.name}</h5>
+                            <p class="text-xs text-noir/65">Taille : <strong class="text-noir">${item.size}</strong> • ${formatPrice(item.price)}</p>
+                            <p class="text-xs font-extrabold text-or-dark mt-1">${formatPrice(sub)}</p>
+                        </div>
+                        <div class="flex items-center gap-2 bg-creme rounded-xl p-1 border border-or/30">
+                            <button onclick="changeCartItemQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-white text-noir font-bold hover:bg-noir hover:text-white transition">-</button>
+                            <span class="text-xs font-extrabold w-5 text-center">${item.qty}</span>
+                            <button onclick="changeCartItemQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-white text-noir font-bold hover:bg-noir hover:text-white transition">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            totalEl.textContent = formatPrice(total);
+        }
+
+        // Validation du panier : copie du récapitulatif, mise à jour stock et ouverture WhatsApp
+        function validateCartToWhatsApp() {
+            if (cart.length === 0) {
+                showToast('Votre panier est vide.', 'warning');
+                return;
+            }
+
+            const clientName = document.getElementById('client-name').value.trim() || 'Cliente NOUR SHOP';
+            const clientLocation = document.getElementById('client-location').value.trim() || 'Abidjan';
+
+            let total = 0;
+            const lines = cart.map(item => {
+                const sub = item.price * item.qty;
+                total += sub;
+                return `• ${item.qty}x ${item.name} (Taille ${item.size}) : ${formatPrice(sub)}`;
+            });
+
+            const summaryText = `Bonjour NOUR SHOP ! Voici ma commande :\n${lines.join('\n')}\nTotal : ${formatPrice(total)}\nNom : ${clientName}\nLivraison : ${clientLocation}`;
+            copyTextToClipboard(summaryText);
+
+            // Décrémenter le stock en temps réel
+            cart.forEach(item => {
+                const prod = catalogue.find(p => p.id === item.id);
+                if (prod) {
+                    prod.stock = Math.max(0, prod.stock - item.qty);
+                }
+            });
+
+            cart = [];
+            updateCartCounter();
+            syncAndSave();
+            toggleCart(false);
+
+            showToast('Récapitulatif copié ! Ouverture de WhatsApp...', 'success');
+            setTimeout(() => {
+                window.open(WHATSAPP_DIRECT_URL, '_blank', 'noopener,noreferrer');
+            }, 500);
+        }
+
+        // =====================================================================
+        // ESPACE PROPRIÉTAIRE (GESTION)
+        // =====================================================================
+        function updateOwnerKPIs() {
+            const countArticles = catalogue.length;
+            const totalPieces = catalogue.reduce((sum, p) => sum + p.stock, 0);
+            const lowStockAlerts = catalogue.filter(p => p.stock <= 2).length;
+            const stockValuation = catalogue.reduce((sum, p) => sum + (p.price * p.stock), 0);
+
+            document.getElementById('kpi-articles').textContent = countArticles;
+            document.getElementById('kpi-total-stock').textContent = totalPieces;
+            document.getElementById('kpi-low-stock').textContent = lowStockAlerts;
+            document.getElementById('kpi-stock-value').textContent = formatPrice(stockValuation);
+
+            // Badge sur l'onglet Accès Propriétaire
+            const badge = document.getElementById('owner-badge');
+            if (lowStockAlerts > 0) {
+                badge.textContent = `${countArticles} • ${lowStockAlerts} alerte${lowStockAlerts > 1 ? 's' : ''}`;
+                badge.className = 'bg-red-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full';
+            } else {
+                badge.textContent = countArticles;
+                badge.className = 'bg-or text-noir text-[10px] font-extrabold px-2 py-0.5 rounded-full';
+            }
+        }
+
+        // Sélection photo article via FileReader
+        function handleArticlePhotoSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 650;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    uploadedArticlePhotoBase64 = canvas.toDataURL('image/jpeg', 0.82);
+
+                    document.getElementById('photo-status').textContent = file.name;
+                    document.getElementById('photo-preview-img').src = uploadedArticlePhotoBase64;
+                    const wrap = document.getElementById('photo-preview-wrap');
+                    wrap.classList.remove('hidden');
+                    wrap.classList.add('flex');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearSelectedArticlePhoto() {
+            uploadedArticlePhotoBase64 = '';
+            document.getElementById('input-photo').value = '';
+            document.getElementById('photo-status').textContent = 'Aucune photo choisie (illustration élégante par défaut)';
+            const wrap = document.getElementById('photo-preview-wrap');
+            wrap.classList.add('hidden');
+            wrap.classList.remove('flex');
+        }
+
+        // Ajout d'un nouvel article au catalogue
+        function handleAddArticle(event) {
+            event.preventDefault();
+            const name = document.getElementById('input-name').value.trim();
+            const category = document.getElementById('input-category').value;
+            const price = parseInt(document.getElementById('input-price').value, 10) || 0;
+            const stock = parseInt(document.getElementById('input-stock').value, 10) || 0;
+            const description = document.getElementById('input-desc').value.trim();
+
+            const newItem = {
+                id: 'ns-' + Date.now(),
+                name,
+                category,
+                price,
+                stock,
+                description: description || 'Création exclusive NOUR SHOP Abidjan.',
+                vectorKey: 'robeSirene',
+                photo: uploadedArticlePhotoBase64
+            };
+
+            catalogue.unshift(newItem);
+            chosenSizes[newItem.id] = 'M';
+            syncAndSave();
+
+            document.getElementById('add-article-form').reset();
+            clearSelectedArticlePhoto();
+            showToast(`"${name}" publié sur la boutique NOUR SHOP !`, 'success');
+        }
+
+        // Ajuster stock (+1 / -1)
+        function stepStock(id, delta) {
+            const item = catalogue.find(p => p.id === id);
+            if (!item) return;
+            item.stock = Math.max(0, item.stock + delta);
+            syncAndSave();
+        }
+
+        // Saisie directe du stock
+        function setDirectStock(id, val) {
+            const item = catalogue.find(p => p.id === id);
+            const num = parseInt(val, 10);
+            if (!item || isNaN(num) || num < 0) return;
+            item.stock = num;
+            syncAndSave();
+        }
+
+        // Modification directe du prix
+        function setDirectPrice(id, val) {
+            const item = catalogue.find(p => p.id === id);
+            const num = parseInt(val, 10);
+            if (!item || isNaN(num) || num < 0) return;
+            item.price = num;
+            syncAndSave();
+            showToast('Tarif mis à jour !', 'success');
+        }
+
+        // Suppression d'un article
+        function removeArticle(id) {
+            const idx = catalogue.findIndex(p => p.id === id);
+            if (idx === -1) return;
+            const deletedName = catalogue[idx].name;
+            catalogue.splice(idx, 1);
+            syncAndSave();
+            showToast(`"${deletedName}" supprimé.`, 'info');
+        }
+
+        function resetCatalogueToDefault() {
+            catalogue = JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
+            syncAndSave();
+            showToast('Les 6 tenues initiales ont été restaurées.', 'info');
+        }
+
+        // Rendu de la liste de gestion propriétaire
+        function renderOwnerInventory() {
+            const listContainer = document.getElementById('owner-inventory-list');
+            if (catalogue.length === 0) {
+                listContainer.innerHTML = `<p class="text-sm text-noir/60 text-center py-6">Aucun article dans l'inventaire.</p>`;
+                return;
+            }
+
+            listContainer.innerHTML = catalogue.map(item => {
+                const isOut = item.stock === 0;
+                const isLow = item.stock > 0 && item.stock <= 2;
+
+                let cardStyle = 'border-or/25 bg-creme/30';
+                let badgeHtml = '';
+                if (isOut) {
+                    cardStyle = 'border-red-400 bg-red-50/70';
+                    badgeHtml = `<span class="bg-red-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">RUPTURE</span>`;
+                } else if (isLow) {
+                    cardStyle = 'border-amber-400 bg-amber-50/70';
+                    badgeHtml = `<span class="bg-amber-400 text-noir text-[10px] font-extrabold px-2 py-0.5 rounded-full">STOCK FAIBLE</span>`;
+                }
+
+                return `
+                    <div class="rounded-2xl p-4 border ${cardStyle} flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-14 h-14 rounded-xl bg-white border border-or/30 overflow-hidden shrink-0">
+                                ${getVisualMarkup(item)}
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h4 class="font-serif font-bold text-base text-noir">${item.name}</h4>
+                                    ${badgeHtml}
+                                </div>
+                                <p class="text-xs text-noir/60">${item.category}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3 sm:gap-5 pt-2 lg:pt-0 border-t lg:border-t-0 border-or/15">
+                            <!-- Prix modifiable -->
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] font-bold text-noir/60">Prix :</span>
+                                <input type="number" step="500" value="${item.price}" onchange="setDirectPrice('${item.id}', this.value)" class="w-24 px-2.5 py-1.5 rounded-xl bg-white border border-or/30 text-xs font-extrabold text-noir">
+                                <span class="text-[11px] font-bold text-noir/60">FCFA</span>
+                            </div>
+
+                            <!-- Contrôle Stock (+1 / -1 + saisie directe) -->
+                            <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-or/30">
+                                <span class="text-[11px] font-bold text-noir/60 mr-1">Stock :</span>
+                                <button type="button" onclick="stepStock('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-creme hover:bg-noir hover:text-white font-extrabold text-sm transition">-</button>
+                                <input type="number" min="0" value="${item.stock}" onchange="setDirectStock('${item.id}', this.value)" class="w-12 text-center font-extrabold text-xs bg-transparent focus:outline-none ${isOut ? 'text-red-600' : (isLow ? 'text-amber-600' : 'text-noir')}">
+                                <button type="button" onclick="stepStock('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-creme hover:bg-noir hover:text-white font-extrabold text-sm transition">+</button>
+                            </div>
+
+                            <!-- Supprimer -->
+                            <button type="button" onclick="removeArticle('${item.id}')" title="Supprimer l'article" class="p-2 rounded-xl text-red-600 hover:bg-red-100 transition">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Utilitaire Presse-Papier compatible iFrame / Mobile
+        function copyTextToClipboard(text) {
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+            } catch (e) {
+                console.warn('Copie presse-papier non disponible', e);
+            }
+        }
+
+        // Notification Toast élégante
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+
+            let style = 'bg-noir text-creme border-or';
+            if (type === 'error' || type === 'warning') style = 'bg-red-700 text-white border-red-400';
+
+            el.className = `${style} border px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold transition-all duration-300 transform translate-y-2 opacity-0`;
+            el.textContent = message;
+
+            container.appendChild(el);
+            requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+
+            setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
